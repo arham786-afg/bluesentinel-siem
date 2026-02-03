@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Elasticsearch
+elasticsearch/
+
+# Logs and databases
+*.log
+*.db
+*.sqlite
+
+# Sensitive config (we'll create examples instead)
+config/users.json
+config/app_config.yaml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Personal alert data
+alerts/*.json
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Large files
+*.zip
+*.tar.gz

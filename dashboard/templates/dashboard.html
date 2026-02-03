@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlueSentinel SIEM Dashboard - Enterprise</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: rgba(26, 31, 58, 0.6);
+            --bg-card: rgba(26, 31, 58, 0.8);
+            --text-primary: #fff;
+            --text-secondary: #9ca3af;
+            --border-color: rgba(99, 102, 241, 0.2);
+            --accent-color: #667eea;
+            --accent-secondary: #764ba2;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f3f4f6;
+            --bg-secondary: rgba(255, 255, 255, 0.9);
+            --bg-card: rgba(255, 255, 255, 0.95);
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: rgba(209, 213, 219, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: all 0.3s ease;
+        }
+
+        /* Background Animation */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(45deg, var(--bg-primary), var(--bg-secondary), var(--bg-primary));
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            padding: 15px 40px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .logo h1 {
+            font-size: 22px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 15px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 30px auto;
+            padding: 0 40px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: var(--bg-secondary);
+            padding: 10px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab {
+            padding: 12px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            color: white;
+        }
+
+        .tab:hover:not(.active) {
+            background: var(--bg-card);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .stat-card:nth-child(1) { animation-delay: 0.1s; }
+        .stat-card:nth-child(2) { animation-delay: 0.2s; }
+        .stat-card:nth-child(3) { animation-delay: 0.3s; }
+        .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes fadeInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(102, 126, 234, 0.5);
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .stat-card h3 {
+            color: var(--text-secondary);
+            font-size: 14px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+        }
+
+        .stat-card .number {
+            font-size: 42px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--bg-secondary);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-badge {
+            padding: 6px 15px;
+            background: rgba(102, 126, 234, 0.2);
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+
+        /* Alerts */
+        .alert-item {
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+            border-left: 4px solid;
+            background: var(--bg-card);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .alert-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .alert-item.critical {
+            border-left-color: #ef4444;
+            background: linear-gradient(90deg, rgba(239, 68, 68, 0.1), var(--bg-card));
+        }
+
+        .alert-item.high {
+            border-left-color: #f59e0b;
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.1), var(--bg-card));
+        }
+
+        .alert-item.medium {
+            border-left-color: #3b82f6;
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.1), var(--bg-card));
+        }
+
+        .alert-item.low {
+            border-left-color: #10b981;
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.1), var(--bg-card));
+        }
+
+        .severity-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .severity-badge.critical {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            animation: criticalPulse 2s infinite;
+        }
+
+        @keyframes criticalPulse {
+            0%, 100% { box-shadow: 0 2px 10px rgba(239, 68, 68, 0.3); }
+            50% { box-shadow: 0 2px 20px rgba(239, 68, 68, 0.8); }
+        }
+
+        .severity-badge.high { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .severity-badge.medium { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .severity-badge.low { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+
+        /* Playbooks */
+        .playbook-item {
+            padding: 20px;
+            margin-bottom: 15px;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .playbook-item:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .playbook-steps {
+            margin-top: 15px;
+            padding-left: 20px;
+        }
+
+        .playbook-steps li {
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Chart */
+        .chart-container {
+            height: 350px;
+            margin-top: 20px;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            width: 60px;
+            height: 30px;
+            background: var(--bg-card);
+            border-radius: 15px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle-slider {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="light"] .theme-toggle-slider {
+            left: 33px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .close-btn {
+            cursor: pointer;
+            font-size: 28px;
+            color: var(--text-secondary);
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Loading */
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Threat Intel Badge */
+        .threat-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: rgba(239, 68, 68, 0.2);
+            border-radius: 8px;
+            font-size: 11px;
+            color: #ef4444;
+            margin-top: 8px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 15px;
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .event-list {
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .event-item {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 14px;
+            transition: all 0.3s ease;
+            border-radius: 8px;
+        }
+
+        .event-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(5px);
+        }
+
+        .event-type {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, var(--accent-color), var(--accent-secondary));
+            color: white;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    <canvas class="particles" id="particles"></canvas>
+
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🛡️</div>
+                <div>
+                    <h1>BlueSentinel Enterprise</h1>
+                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: -5px;">Security Operations Center</div>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="user-info">
+                    👤 {{ username }} ({{ role }})
+                </div>
+                <div class="theme-toggle" onclick="toggleTheme()">
+                    <div class="theme-toggle-slider"></div>
+                </div>
+                <button class="btn btn-secondary" onclick="openConfigModal()">⚙️ Settings</button>
+                <button class="btn btn-primary" onclick="exportPDF()">📄 Export PDF</button>
+                <button class="btn btn-secondary" onclick="refreshDashboard()">↻ Refresh</button>
+                <button class="btn btn-secondary" onclick="window.location.href='/logout'">🚪 Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="switchTab('playbooks')">📋 Playbooks</button>
+            <button class="tab" onclick="switchTab('threat-intel')">🎯 Threat Intelligence</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard-tab" class="tab-content active">
+            <!-- Statistics Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3>Total Events</h3>
+                        <div class="stat-icon">📊</div>
+                    </div>
+                    <div class="number" id="total-events">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3>Security Alerts</h3>
+                        <div class="stat-icon">🚨</div>
+                    </div>
+                    <div class="number" id="total-alerts">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3>Last Hour</h3>
+                        <div class="stat-icon">⏱️</div>
+                    </div>
+                    <div class="number" id="recent-events">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card-header">
+                        <h3>Event Sources</h3>
+                        <div class="stat-icon">🔍</div>
+                    </div>
+                    <div class="number" id="event-types">-</div>
+                </div>
+            </div>
+
+            <!-- Main Dashboard Grid -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🚨 Security Alerts</h2>
+                        <div class="card-badge" id="alert-count-badge">Loading...</div>
+                    </div>
+                    <div id="alerts-container" class="loading">Loading alerts...</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2>🎯 Top Threats</h2>
+                        <div class="card-badge">Real-time</div>
+                    </div>
+                    <div id="attackers-container" class="loading">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card" style="margin-bottom: 25px;">
+                <div class="card-header">
+                    <h2>📈 Event Timeline</h2>
+                    <div class="card-badge">24 Hours</div>
+                </div>
+                <div class="chart-container">
+                    <canvas id="timeline-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Events -->
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Event Stream</h2>
+                    <div class="card-badge">Live</div>
+                </div>
+                <input type="text" class="search-box" id="search-box" 
+                       placeholder="🔍 Search events..." 
+                       onkeyup="searchEvents()">
+                <div id="events-container" class="event-list loading">Loading...</div>
+            </div>
+        </div>
+
+        <!-- Playbooks Tab -->
+        <div id="playbooks-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>📋 Incident Response Playbooks</h2>
+                    <div class="card-badge" id="playbook-count">0</div>
+                </div>
+                <div id="playbooks-container" class="loading">Loading playbooks...</div>
+            </div>
+        </div>
+
+        <!-- Threat Intel Tab -->
+        <div id="threat-intel-tab" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2>🎯 Threat Intelligence Feeds</h2>
+                    <div class="card-badge">Active</div>
+                </div>
+                <div style="margin-bottom: 20px;">
+                    <input type="text" class="search-box" id="threat-search" placeholder="🔍 Search IP address..." onkeyup="searchThreatIntel()">
+                </div>
+                <div id="threat-intel-container" class="loading">Loading threat intelligence...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Config Modal -->
+    <div id="config-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Email Alert Configuration</h2>
+                <span class="close-btn" onclick="closeConfigModal()">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>SMTP Server:</label>
+                <input type="text" id="smtp-server" placeholder="smtp.gmail.com">
+            </div>
+            <div class="form-group">
+                <label>SMTP Port:</label>
+                <input type="number" id="smtp-port" placeholder="587">
+            </div>
+            <div class="form-group">
+                <label>From Email:</label>
+                <input type="email" id="from-email" placeholder="alerts@bluesentinel.local">
+            </div>
+            <div class="form-group">
+                <label>To Emails (comma-separated):</label>
+                <input type="text" id="to-emails" placeholder="soc@company.com, admin@company.com">
+            </div>
+            <button class="btn btn-primary" style="width: 100%;" onclick="saveConfig()">💾 Save Configuration</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Particle Animation
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        for (let i = 0; i < 50; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                radius: Math.random() * 2
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(102, 126, 234, 0.5)';
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Theme Toggle
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'light' ? '' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        // Tab Switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+            
+            if (tab === 'playbooks') loadPlaybooks();
+            if (tab === 'threat-intel') loadThreatIntel();
+        }
+
+        // Dashboard Functions
+        let timelineChart = null;
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                document.getElementById('total-events').textContent = data.total_events.toLocaleString();
+                document.getElementById('total-alerts').textContent = data.total_alerts.toLocaleString();
+                document.getElementById('recent-events').textContent = data.recent_events.toLocaleString();
+                document.getElementById('event-types').textContent = data.event_types.length;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+    async function loadAlerts() {
+            try {
+                const response = await fetch('/api/alerts');
+                const data = await response.json();
+            
+                const container = document.getElementById('alerts-container');
+                const badge = document.getElementById('alert-count-badge');
+                
+                if (!data || !Array.isArray(data.alerts) || data.alerts.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><h3>No Active Alerts</h3></div>';
+                    badge.textContent = '0';
+                    return;
+                }
+                
+                badge.textContent = data.alerts.length;
+                
+                container.innerHTML = data.alerts.slice(0, 10).map(alert => `
+                    <div class="alert-item ${alert.severity.toLowerCase()}">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <div style="font-weight: 600;">${alert.rule_name}</div>
+                            <span class="severity-badge ${alert.severity.toLowerCase()}">${alert.severity}</span>
+                        </div>
+                        <div style="font-size: 13px; color: var(--text-secondary);">
+                            <div><strong>Category:</strong> ${alert.category}</div>
+                            <div><strong>MITRE:</strong> <span style="font-family: monospace;">${alert.mitre_attack}</span></div>
+                            ${alert.triggered_by && alert.triggered_by.source_ip ? `<div><strong>IP:</strong> ${alert.triggered_by.source_ip}</div>` : ''}
+                            ${alert.threat_intelligence ? `<div class="threat-badge">⚠️ Known Threat: ${alert.threat_intelligence.threat_type}</div>` : ''}
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading alerts:', error);
+            }
+        }
+    
+    async function loadTopThreats() {
+    try {
+        const response = await fetch('/api/top_threats');
+        const data = await response.json();
+        
+        const container = document.getElementById('attackers-container');
+        
+        if (!data || !Array.isArray(data) || data.length === 0) {
+            container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><h3>No Threats Detected</h3></div>';
+            return;
+        }
+        
+        container.innerHTML = data.slice(0, 5).map(threat => `
+            <div class="alert-item high" style="margin-bottom: 10px;">
+                <div style="font-weight: 600; margin-bottom: 8px;">🎯 ${threat.source_ip}</div>
+                <div style="font-size: 13px; color: var(--text-secondary);">
+                    <div><strong>Attack Count:</strong> ${threat.count}</div>
+                    <div><strong>Last Seen:</strong> ${threat.last_seen}</div>
+                    <div><strong>Attack Types:</strong> ${threat.attack_types.join(', ')}</div>
+                </div>
+            </div>
+        `).join('');
+    } catch (error) {
+        console.error('Error loading top threats:', error);
+        document.getElementById('attackers-container').innerHTML = '<div class="empty-state">Failed to load threats</div>';
+    }
+}
+
+    async function loadTimeline() {
+        try {
+            const response = await fetch('/api/timeline');
+            const data = await response.json();
+            
+            const ctx = document.getElementById('timeline-chart').getContext('2d');
+            
+            if (timelineChart) timelineChart.destroy();
+            
+            timelineChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => new Date(d.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})),
+                    datasets: [{
+                        label: 'Security Events',
+                        data: data.map(d => d.count),
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: 'var(--text-secondary)' } } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { color: 'var(--text-secondary)' } },
+                        x: { ticks: { color: 'var(--text-secondary)' } }
+                    }
+                }
+            });
+        } catch (error) {
+            console.error('Error loading timeline:', error);
+        }
+    }
+
+    async function loadRecentEvents() {
+        try {
+            const response = await fetch('/api/recent_events?limit=30');
+            const events = await response.json();
+            
+            const container = document.getElementById('events-container');
+            
+            if (events.length === 0) {
+                container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">📭</div><h3>No Events</h3></div>';
+                return;
+            }
+            
+            container.innerHTML = events.map(event => `
+                <div class="event-item">
+                    <span class="event-type">${event.event_type}</span>
+                    <span>${event.username || event.source_ip || 'N/A'}</span>
+                    ${event.status ? `<span> - ${event.status}</span>` : ''}
+                    <div style="color: var(--text-secondary); font-size: 12px; margin-top: 5px;">🕐 ${event.timestamp}</div>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Error loading events:', error);
+        }
+    }
+
+    async function searchEvents() {
+        const query = document.getElementById('search-box').value;
+        if (query.length < 2) { loadRecentEvents(); return; }
+        
+        try {
+            const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+            const events = await response.json();
+            
+            const container = document.getElementById('events-container');
+            if (events.length === 0) {
+                container.innerHTML = '<div class="empty-state"><h3>No Matching Events</h3></div>';
+                return;
+            }
+            
+            container.innerHTML = events.map(event => `
+                <div class="event-item">
+                    <span class="event-type">${event.event_type}</span>
+                    <span>${event.username || event.source_ip || 'N/A'}</span>
+                    <div style="font-size: 12px; margin-top: 5px;">🕐 ${event.timestamp}</div>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Error searching events:', error);
+        }
+    }
+
+    async function loadPlaybooks() {
+        try {
+            const response = await fetch('/api/playbooks');
+            const playbooks = await response.json();
+            
+            document.getElementById('playbook-count').textContent = playbooks.length;
+            
+            const container = document.getElementById('playbooks-container');
+            container.innerHTML = playbooks.map(pb => `
+                <div class="playbook-item">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <h3>${pb.name}</h3>
+                        <span class="severity-badge ${pb.severity.toLowerCase()}">${pb.severity}</span>
+                    </div>
+                    <div style="color: var(--text-secondary); margin-bottom: 10px;">
+                        <strong>Trigger:</strong> ${pb.trigger}
+                    </div>
+                    <details>
+                        <summary style="cursor: pointer; font-weight: 600; margin-bottom: 10px;">📋 Response Steps</summary>
+                        <ol class="playbook-steps">
+                            ${pb.steps.map(step => `<li>${step}</li>`).join('')}
+                        </ol>
+                    </details>
+                </div>
+            `).join('');
+        } catch (error) {
+            console.error('Error loading playbooks:', error);
+        }
+    }
+
+    async function loadThreatIntel() {
+        const container = document.getElementById('threat-intel-container');
+        container.innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔍</div><h3>Enter an IP address to check threat intelligence</h3></div>';
+    }
+
+    async function searchThreatIntel() {
+        const ip = document.getElementById('threat-search').value;
+        if (ip.length < 7) return;
+        
+        try {
+            const response = await fetch(`/api/threat_intelligence/${ip}`);
+            const data = await response.json();
+            
+            const container = document.getElementById('threat-intel-container');
+            
+            if (data.found === false) {
+                container.innerHTML = `<div class="empty-state"><div class="empty-state-icon">✅</div><h3>No Threat Intel Found</h3><p>IP ${ip} is not in known threat databases</p></div>`;
+            } else {
+                container.innerHTML = `
+                    <div class="alert-item critical">
+                        <h3 style="margin-bottom: 15px;">⚠️ Known Malicious IP</h3>
+                        <div style="font-size: 14px;">
+                            <div><strong>IP Address:</strong> ${data.ip}</div>
+                            <div><strong>Threat Type:</strong> ${data.threat_type}</div>
+                            <div><strong>Source:</strong> ${data.source}</div>
+                            <div><strong>Confidence:</strong> ${data.confidence}%</div>
+                        </div>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    function refreshDashboard() {
+        loadStats();
+        loadAlerts();
+        loadTopThreats();
+        loadTimeline();
+        loadRecentEvents();
+    }
+
+    async function exportPDF() {
+        try {
+            const response = await fetch('/api/export/pdf');
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `bluesentinel_report_${new Date().toISOString().slice(0,10)}.pdf`;
+            a.click();
+        } catch (error) {
+            alert('Error exporting PDF: ' + error);
+        }
+    }
+
+    function openConfigModal() {
+        document.getElementById('config-modal').classList.add('active');
+    }
+
+    function closeConfigModal() {
+        document.getElementById('config-modal').classList.remove('active');
+    }
+
+    async function saveConfig() {
+        const config = {
+            email: {
+                enabled: true,
+                smtp_server: document.getElementById('smtp-server').value,
+                smtp_port: parseInt(document.getElementById('smtp-port').value),
+                from_email: document.getElementById('from-email').value,
+                to_emails: document.getElementById('to-emails').value.split(',').map(e => e.trim())
+            }
+        };
+        
+        try {
+            const response = await fetch('/api/config', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(config)
+            });
+            
+            if (response.ok) {
+                alert('Configuration saved successfully!');
+                closeConfigModal();
+            }
+        } catch (error) {
+            alert('Error saving configuration: ' + error);
+        }
+    }
+
+    // Initial load
+    window.onload = () => {
+        refreshDashboard();
+        loadTopThreats();
+        setInterval(refreshDashboard, 30000);
+    };
+</script>

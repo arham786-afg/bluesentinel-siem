@@ -1,0 +1,17 @@
+{
+  "malicious_ips": [
+    {
+      "ip": "45.33.32.156",
+      "threat_type": "Brute Force",
+      "source": "AbuseIPDB",
+      "confidence": 95
+    },
+    {
+      "ip": "185.220.101.67",
+      "threat_type": "Scanner",
+      "source": "AlienVault",
+      "confidence": 90
+    }
+  ],
+  "last_updated": "2026-02-01T10:55:09.077699"
+}

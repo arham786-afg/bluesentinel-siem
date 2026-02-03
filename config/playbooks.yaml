@@ -1,0 +1,34 @@
+playbooks:
+- id: PB001
+  name: Brute Force Response
+  severity: HIGH
+  steps:
+  - Verify the alert and source IP
+  - Check if IP is on whitelist
+  - Block IP at firewall if malicious
+  - Reset affected user passwords
+  - Enable MFA for affected accounts
+  - Document incident in ticketing system
+  trigger: Multiple failed login attempts
+- id: PB002
+  name: Malware Detection Response
+  severity: CRITICAL
+  steps:
+  - Isolate affected system from network
+  - Capture memory dump and disk image
+  - Run antivirus/antimalware scan
+  - Analyze process and network connections
+  - Check for lateral movement
+  - Restore from clean backup if needed
+  trigger: Suspicious process execution
+- id: PB003
+  name: Web Attack Response
+  severity: HIGH
+  steps:
+  - Block malicious IP at WAF
+  - Review application logs
+  - Check for data exfiltration
+  - Patch vulnerable application
+  - Review similar attempts
+  - Update WAF rules
+  trigger: SQL injection or XSS detected

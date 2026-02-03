@@ -1,0 +1,12 @@
+{
+  "admin": {
+    "password": "CHANGE_THIS_PASSWORD_HASH",
+    "role": "admin",
+    "email": "admin@yourdomain.com"
+  },
+  "analyst": {
+    "password": "CHANGE_THIS_PASSWORD_HASH",
+    "role": "analyst",
+    "email": "analyst@yourdomain.com"
+  }
+}

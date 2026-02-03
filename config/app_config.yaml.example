@@ -1,0 +1,9 @@
+email:
+  enabled: false
+  smtp_server: smtp.gmail.com
+  smtp_port: 587
+  from_email: alerts@yourdomain.com
+  to_emails:
+    - soc@yourdomain.com
+  username: your-email@gmail.com
+  password: your-app-password

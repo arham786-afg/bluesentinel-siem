@@ -1,0 +1,253 @@
+# BlueSentinel Detection Rules
+# Define security detection rules for various attack patterns
+
+rules:
+  # ===== BRUTE FORCE ATTACKS =====
+  - name: "Brute Force - Multiple Failed Logins"
+    id: "BF001"
+    severity: "HIGH"
+    description: "Detects multiple failed login attempts from same source IP"
+    category: "Credential Access"
+    enabled: true
+    conditions:
+      event_type: "Windows Security"
+      event_id: "4625"
+      threshold:
+        count: 5
+        timeframe: 300  # 5 minutes in seconds
+        group_by: "source_ip"
+    action: "alert"
+    mitre_attack: "T1110"
+  
+  - name: "Brute Force - SSH Authentication Failure"
+    id: "BF002"
+    severity: "HIGH"
+    description: "Multiple failed SSH authentication attempts"
+    category: "Credential Access"
+    enabled: true
+    conditions:
+      event_type: "Linux Auth"
+      status: "Failed"
+      threshold:
+        count: 5
+        timeframe: 300
+        group_by: "source_ip"
+    action: "alert"
+    mitre_attack: "T1110.001"
+  
+  # ===== PRIVILEGE ESCALATION =====
+  - name: "Privilege Escalation - Admin Login After Failed Attempts"
+    id: "PE001"
+    severity: "CRITICAL"
+    description: "Successful admin login after multiple failures"
+    category: "Privilege Escalation"
+    enabled: true
+    conditions:
+      event_type: "Windows Security"
+      event_id: "4624"
+      username: ["admin", "administrator"]
+      preceded_by:
+        event_id: "4625"
+        count: 3
+        timeframe: 600
+    action: "alert"
+    mitre_attack: "T1078.002"
+  
+  # ===== SUSPICIOUS PROCESS EXECUTION =====
+  - name: "Suspicious Process - Mimikatz Execution"
+    id: "PE002"
+    severity: "CRITICAL"
+    description: "Potential credential dumping tool detected"
+    category: "Credential Access"
+    enabled: true
+    enabled: true
+    conditions:
+      event_type: "Windows Security"
+      event_id: "4688"
+      process_name: ["mimikatz.exe", "mimikatz"]
+    action: "alert"
+    mitre_attack: "T1003.001"
+  
+  - name: "Suspicious Process - PowerShell Encoded Command"
+    id: "PE003"
+    severity: "HIGH"
+    description: "PowerShell with encoded command detected"
+    category: "Execution"
+    enabled: true
+    conditions:
+      event_type: "Windows Security"
+      event_id: "4688"
+      process_name: "powershell.exe"
+      command_line_contains: ["-enc", "-encodedcommand", "frombase64"]
+    action: "alert"
+    mitre_attack: "T1059.001"
+  
+  - name: "Suspicious Process - Remote Access Tools"
+    id: "PE004"
+    severity: "MEDIUM"
+    description: "Remote access tool execution detected"
+    category: "Command and Control"
+    enabled: true
+    conditions:
+      event_type: "Windows Security"
+      event_id: "4688"
+      process_name: ["nc.exe", "netcat.exe", "psexec.exe"]
+    action: "alert"
+    mitre_attack: "T1219"
+  
+  # ===== WEB APPLICATION ATTACKS =====
+  - name: "Web Attack - SQL Injection Attempt"
+    id: "WA001"
+    severity: "HIGH"
+    description: "Potential SQL injection in web request"
+    category: "Initial Access"
+    enabled: true
+    conditions:
+      event_type: "Web Access"
+      url_contains: ["' OR '1'='1", "UNION SELECT", "'; DROP", "1=1--"]
+    action: "alert"
+    mitre_attack: "T1190"
+  
+  - name: "Web Attack - XSS Attempt"
+    id: "WA002"
+    severity: "MEDIUM"
+    description: "Cross-site scripting attempt detected"
+    category: "Initial Access"
+    enabled: true
+    conditions:
+      event_type: "Web Access"
+      url_contains: ["<script>", "javascript:", "onerror=", "onload="]
+    action: "alert"
+    mitre_attack: "T1190"
+  
+  - name: "Web Attack - Path Traversal"
+    id: "WA003"
+    severity: "HIGH"
+    description: "Directory traversal attempt detected"
+    category: "Initial Access"
+    enabled: true
+    conditions:
+      event_type: "Web Access"
+      url_contains: ["../", "..\\", "/etc/passwd", "/windows/system32"]
+    action: "alert"
+    mitre_attack: "T1190"
+  
+  - name: "Web Attack - Scanner Detection"
+    id: "WA004"
+    severity: "MEDIUM"
+    description: "Web vulnerability scanner detected"
+    category: "Reconnaissance"
+    enabled: true
+    conditions:
+      event_type: "Web Access"
+      threshold:
+        count: 10
+        timeframe: 60
+        group_by: "source_ip"
+      status_code: 404
+    action: "alert"
+    mitre_attack: "T1595.002"
+  
+  # ===== NETWORK ANOMALIES =====
+  - name: "Network - Suspicious Port Activity"
+    id: "NA001"
+    severity: "HIGH"
+    description: "Connection to suspicious high port detected"
+    category: "Command and Control"
+    enabled: true
+    conditions:
+      event_type: "Network Traffic"
+      dst_port: [4444, 5555, 6666, 31337, 8888]
+    action: "alert"
+    mitre_attack: "T1071"
+  
+  - name: "Network - Large Data Transfer"
+    id: "NA002"
+    severity: "MEDIUM"
+    description: "Unusually large data transfer detected"
+    category: "Exfiltration"
+    enabled: true
+    conditions:
+      event_type: "Network Traffic"
+      bytes_sent_greater_than: 50000
+      threshold:
+        count: 5
+        timeframe: 300
+        group_by: "src_ip"
+    action: "alert"
+    mitre_attack: "T1041"
+  
+  # ===== PERSISTENCE =====
+  - name: "Persistence - Scheduled Task Creation"
+    id: "PS001"
+    severity: "MEDIUM"
+    description: "Scheduled task created"
+    category: "Persistence"
+    enabled: true
+    conditions:
+      event_type: "Windows Security"
+      event_id: "4698"
+    action: "alert"
+    mitre_attack: "T1053.005"
+  
+  # ===== LATERAL MOVEMENT =====
+  - name: "Lateral Movement - Admin Share Access"
+    id: "LM001"
+    severity: "HIGH"
+    description: "Access to administrative shares detected"
+    category: "Lateral Movement"
+    enabled: true
+    conditions:
+      event_type: "Windows Security"
+      event_id: "5140"
+      share_name: ["\\\\*\\ADMIN$", "\\\\*\\C$", "\\\\*\\IPC$"]
+    action: "alert"
+    mitre_attack: "T1021.002"
+
+# Alert Configuration
+alerting:
+  enabled: true
+  destinations:
+    - type: "console"
+      enabled: true
+    - type: "file"
+      enabled: true
+      path: "alerts/alerts.json"
+    - type: "email"
+      enabled: false
+      smtp_server: "smtp.gmail.com"
+      smtp_port: 587
+      from_email: "alerts@bluesentinel.local"
+      to_email: "soc@company.com"
+  
+  severity_levels:
+    CRITICAL: 
+      color: "red"
+      notify: true
+      priority: 1
+    HIGH:
+      color: "orange"
+      notify: true
+      priority: 2
+    MEDIUM:
+      color: "yellow"
+      notify: false
+      priority: 3
+    LOW:
+      color: "blue"
+      notify: false
+      priority: 4
+
+# Correlation Rules
+correlation:
+  enabled: true
+  rules:
+    - name: "Kill Chain - Reconnaissance to Exploitation"
+      description: "Multiple attack stages detected from same source"
+      conditions:
+        - rule_id: "WA004"  # Scanner
+        - rule_id: "WA001"  # SQL Injection
+      timeframe: 3600  # Within 1 hour
+      same_source_ip: true
+      severity: "CRITICAL"
+      action: "alert"
