@@ -222,12 +222,19 @@ This project is licensed under the MIT License - see [LICENSE](LICENSE) file for
 - **Elastic** for Elasticsearch
 - **OWASP** for web security guidance
 
-## 📧 Contact
+**👤 Author**
 
-**Your Name**  
-📧 Email: mbarham786@gmail.com  
-💼 LinkedIn: [your-profile](https://linkedin.com/in/yourprofile)  
-🌐 Portfolio: yourportfolio.com
+Mohammed Bilaal Arham
+
+CyberSecurity AI-Assisted Detection & Response Engineer
+
+GitHub: https://github.com/arham786-afg
+
+📧 Email: mbarham786@gmail.com
+
+💼 LinkedIn:  https://www.linkedin.com/in/mb-arham
+
+🌐 Portfolio: [yourportfolio.com](https://arhamportfolio-sand.vercel.app)
 
 ## ⚠️ Disclaimer
 
