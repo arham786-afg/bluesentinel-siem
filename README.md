@@ -234,7 +234,7 @@ GitHub: https://github.com/arham786-afg
 
 💼 LinkedIn:  https://www.linkedin.com/in/mb-arham
 
-🌐 Portfolio: [yourportfolio.com](https://arhamportfolio-sand.vercel.app)
+🌐 Portfolio: [Arham Portfolio.com](https://arhamportfolio-sand.vercel.app)
 
 ## ⚠️ Disclaimer
 
